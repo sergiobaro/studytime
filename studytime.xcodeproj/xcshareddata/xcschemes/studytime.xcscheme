@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D9C7EFE130445ED300E27173"
-               BuildableName = "studytime.app"
+               BuildableName = "StudyTime.app"
                BlueprintName = "studytime"
                ReferencedContainer = "container:studytime.xcodeproj">
             </BuildableReference>
@@ -63,7 +63,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D9C7EFE130445ED300E27173"
-            BuildableName = "studytime.app"
+            BuildableName = "StudyTime.app"
             BlueprintName = "studytime"
             ReferencedContainer = "container:studytime.xcodeproj">
          </BuildableReference>
@@ -80,7 +80,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D9C7EFE130445ED300E27173"
-            BuildableName = "studytime.app"
+            BuildableName = "StudyTime.app"
             BlueprintName = "studytime"
             ReferencedContainer = "container:studytime.xcodeproj">
          </BuildableReference>
