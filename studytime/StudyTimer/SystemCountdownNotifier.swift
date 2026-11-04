@@ -37,10 +37,16 @@ final class SystemCountdownNotifier: NSObject, CountdownNotifier {
             // reason for it is obvious; later calls return straight away.
             let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
             guard granted, scheduled == generation else { return }
-            // The completion-handler form queues the request right here, with
-            // no suspension in which a cancel could slip ahead of it.
-            center.add(request, withCompletionHandler: nil)
+            enqueue(request)
         }
+    }
+
+    /// Deliberately synchronous: the completion-handler form queues the request
+    /// right away, with no suspension between the generation check and the add
+    /// in which a cancel could slip ahead of it. Keeping it out of the async
+    /// context also stops the compiler suggesting the `await` variant.
+    private func enqueue(_ request: UNNotificationRequest) {
+        center.add(request, withCompletionHandler: nil)
     }
 
     func cancelAlert() {
