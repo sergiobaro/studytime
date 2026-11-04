@@ -18,13 +18,13 @@ struct StudyTimeWidgetView : View {
         VStack(alignment: .leading, spacing: 6) {
             header
 
-            if entry.sessions.isEmpty {
-                Text("No sessions yet")
+            if entry.tasks.isEmpty {
+                Text("Nothing studied yet")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(entry.sessions.prefix(layout.maxRows)) { session in
-                    row(for: session)
+                ForEach(entry.tasks.prefix(layout.maxRows)) { task in
+                    row(for: task)
                 }
                 if hiddenCount > 0 {
                     Text("+\(hiddenCount) more")
@@ -40,25 +40,24 @@ struct StudyTimeWidgetView : View {
 
 private extension StudyTimeWidgetView {
 
-    /// What each size has room for. Small and medium are the same height, so
-    /// they fit the same number of rows; only medium is wide enough for the
-    /// clock times next to the name.
+    /// What each size has room for. Small and medium are the same height, but
+    /// small is too narrow to fit the total beside the title, so it stacks the
+    /// total underneath — which costs it a row.
     struct Layout {
         let maxRows: Int
-        let showsTimeRange: Bool
         /// Small puts the total on its own line, under the title.
         let stacksTotal: Bool
     }
 
     var layout: Layout {
         switch family {
-        case .systemSmall: Layout(maxRows: 3, showsTimeRange: false, stacksTotal: true)
-        default: Layout(maxRows: 3, showsTimeRange: true, stacksTotal: false)
+        case .systemSmall: Layout(maxRows: 4, stacksTotal: true)
+        default: Layout(maxRows: 5, stacksTotal: false)
         }
     }
 
     var hiddenCount: Int {
-        max(0, entry.sessions.count - layout.maxRows)
+        max(0, entry.tasks.count - layout.maxRows)
     }
 
     @ViewBuilder
@@ -66,7 +65,7 @@ private extension StudyTimeWidgetView {
         if layout.stacksTotal {
             Text("Today")
                 .font(.headline)
-            if !entry.sessions.isEmpty {
+            if !entry.tasks.isEmpty {
                 total
                     .font(.title2.bold())
             }
@@ -75,7 +74,7 @@ private extension StudyTimeWidgetView {
                 Text("Today")
                     .font(.headline)
                 Spacer()
-                if !entry.sessions.isEmpty {
+                if !entry.tasks.isEmpty {
                     total
                         .font(.title3.bold())
                 }
@@ -88,19 +87,14 @@ private extension StudyTimeWidgetView {
             .monospacedDigit()
     }
 
-    func row(for session: RecordedSession) -> some View {
+    func row(for task: TaskEntry) -> some View {
         HStack(spacing: 6) {
-            TaskIconView(icon: session.taskIcon, color: session.taskColor)
-            Text(session.taskName)
+            TaskIconView(icon: task.icon, color: task.color)
+            Text(task.name)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            if layout.showsTimeRange {
-                Text(SessionHistory.timeRange(of: session.session))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
             Text(
-                Duration.seconds(session.session.seconds),
+                Duration.seconds(task.seconds),
                 format: .units(allowed: [.hours, .minutes], width: .narrow)
             )
             .monospacedDigit()
@@ -115,8 +109,8 @@ struct StudyTimeWidget: Widget {
         StaticConfiguration(kind: TodayWidgetCenter.widgetKind, provider: TodayProvider()) {
             StudyTimeWidgetView(entry: $0)
         }
-        .configurationDisplayName("Today's Sessions")
-        .description("Study sessions completed today.")
+        .configurationDisplayName("Today's Study")
+        .description("Time studied on each task today.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -22,6 +22,14 @@
         "identifier": "D9C7EFEE30445ED400E27173",
         "name": "studytimeTests"
       }
+    },
+    {
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:studytime.xcodeproj",
+        "identifier": "D9AA00000000000000000001",
+        "name": "StudyTimeWidgetTests"
+      }
     }
   ],
   "version": 1

@@ -229,7 +229,7 @@ private extension SessionCalendar {
 
         for task in matched {
             for session in task.sessions {
-                let day = calendar.startOfDay(for: session.startedAt)
+                let day = session.day(in: calendar)
                 secondsByDay[day, default: [:]][task.name, default: 0] += session.seconds
             }
         }

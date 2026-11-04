@@ -41,3 +41,16 @@ struct StudySession: Identifiable, Hashable, Codable {
         self.isOpen = try container.decodeIfPresent(Bool.self, forKey: .isOpen) ?? false
     }
 }
+
+extension StudySession {
+
+    /// The day this session belongs to, as that day's midnight: the one it
+    /// started on, even if it ran past midnight. Splitting it would invent
+    /// two runs where only one was recorded.
+    ///
+    /// The single place that rule lives: the app's history and calendar and
+    /// the widget all ask the session rather than working it out themselves.
+    func day(in calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: startedAt)
+    }
+}
