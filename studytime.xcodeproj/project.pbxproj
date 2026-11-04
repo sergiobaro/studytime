@@ -6,7 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D92367B7309B50BA002C7D97 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D92367B6309B50BA002C7D97 /* WidgetKit.framework */; };
+		D92367B9309B50BA002C7D97 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D92367B8309B50BA002C7D97 /* SwiftUI.framework */; };
+		D92367C4309B50BB002C7D97 /* StudyTimeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D92367B4309B50BA002C7D97 /* StudyTimeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		D92367C2309B50BB002C7D97 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D9C7EFDA30445ED300E27173 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D92367B3309B50BA002C7D97;
+			remoteInfo = StudyTimeWidgetExtension;
+		};
 		D9C7EFF030445ED400E27173 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D9C7EFDA30445ED300E27173 /* Project object */;
@@ -16,13 +29,53 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		D92367C9309B50BB002C7D97 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D92367C4309B50BB002C7D97 /* StudyTimeWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		D92367B4309B50BA002C7D97 /* StudyTimeWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StudyTimeWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D92367B6309B50BA002C7D97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		D92367B8309B50BA002C7D97 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		D92367CA309B50CA002C7D97 /* StudyTimeWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StudyTimeWidgetExtension.entitlements; sourceTree = "<group>"; };
 		D949C5C33049CA7200108562 /* studytime.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = studytime.xctestplan; sourceTree = "<group>"; };
 		D9C7EFE230445ED300E27173 /* studytime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = studytime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9C7EFEF30445ED400E27173 /* studytimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = studytimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		D92367C8309B50BB002C7D97 /* Exceptions for "StudyTimeWidget" folder in "StudyTimeWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D92367B3309B50BA002C7D97 /* StudyTimeWidgetExtension */;
+		};
+		D92367CC309B5146002C7D97 /* Exceptions for "studytime" folder in "StudyTimeWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Support/ClockTimeFormatStyle.swift,
+				Support/KeyValueStore.swift,
+				Support/Notifications.swift,
+				Support/TasksStore.swift,
+				Support/TodayWidgetCenter.swift,
+				Tasks/SessionHistory.swift,
+				Tasks/StudySession.swift,
+				Tasks/StudyTask.swift,
+				Tasks/TaskStyle.swift,
+			);
+			target = D92367B3309B50BA002C7D97 /* StudyTimeWidgetExtension */;
+		};
 		D94A1E6A304B8F1000C0FFEE /* Exceptions for "studytime" folder in "studytime" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -33,10 +86,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		D92367BA309B50BA002C7D97 /* StudyTimeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D92367C8309B50BB002C7D97 /* Exceptions for "StudyTimeWidget" folder in "StudyTimeWidgetExtension" target */,
+			);
+			path = StudyTimeWidget;
+			sourceTree = "<group>";
+		};
 		D9C7EFE430445ED300E27173 /* studytime */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D94A1E6A304B8F1000C0FFEE /* Exceptions for "studytime" folder in "studytime" target */,
+				D92367CC309B5146002C7D97 /* Exceptions for "studytime" folder in "StudyTimeWidgetExtension" target */,
 			);
 			path = studytime;
 			sourceTree = "<group>";
@@ -49,6 +111,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		D92367B1309B50BA002C7D97 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D92367B9309B50BA002C7D97 /* SwiftUI.framework in Frameworks */,
+				D92367B7309B50BA002C7D97 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D9C7EFDF30445ED300E27173 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -66,12 +137,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D92367B5309B50BA002C7D97 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D92367B6309B50BA002C7D97 /* WidgetKit.framework */,
+				D92367B8309B50BA002C7D97 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		D9C7EFD930445ED300E27173 = {
 			isa = PBXGroup;
 			children = (
+				D92367CA309B50CA002C7D97 /* StudyTimeWidgetExtension.entitlements */,
 				D949C5C33049CA7200108562 /* studytime.xctestplan */,
 				D9C7EFE430445ED300E27173 /* studytime */,
 				D9C7EFF230445ED400E27173 /* studytimeTests */,
+				D92367BA309B50BA002C7D97 /* StudyTimeWidget */,
+				D92367B5309B50BA002C7D97 /* Frameworks */,
 				D9C7EFE330445ED300E27173 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -81,6 +164,7 @@
 			children = (
 				D9C7EFE230445ED300E27173 /* studytime.app */,
 				D9C7EFEF30445ED400E27173 /* studytimeTests.xctest */,
+				D92367B4309B50BA002C7D97 /* StudyTimeWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,6 +172,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		D92367B3309B50BA002C7D97 /* StudyTimeWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D92367C5309B50BB002C7D97 /* Build configuration list for PBXNativeTarget "StudyTimeWidgetExtension" */;
+			buildPhases = (
+				D92367B0309B50BA002C7D97 /* Sources */,
+				D92367B1309B50BA002C7D97 /* Frameworks */,
+				D92367B2309B50BA002C7D97 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D92367BA309B50BA002C7D97 /* StudyTimeWidget */,
+			);
+			name = StudyTimeWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = StudyTimeWidgetExtension;
+			productReference = D92367B4309B50BA002C7D97 /* StudyTimeWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		D9C7EFE130445ED300E27173 /* studytime */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D9C7F00330445ED400E27173 /* Build configuration list for PBXNativeTarget "studytime" */;
@@ -95,10 +201,12 @@
 				D9C7EFDE30445ED300E27173 /* Sources */,
 				D9C7EFDF30445ED300E27173 /* Frameworks */,
 				D9C7EFE030445ED300E27173 /* Resources */,
+				D92367C9309B50BB002C7D97 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D92367C3309B50BB002C7D97 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D9C7EFE430445ED300E27173 /* studytime */,
@@ -140,9 +248,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2620;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					D92367B3309B50BA002C7D97 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					D9C7EFE130445ED300E27173 = {
 						CreatedOnToolsVersion = 26.2;
 					};
@@ -168,11 +279,19 @@
 			targets = (
 				D9C7EFE130445ED300E27173 /* studytime */,
 				D9C7EFEE30445ED400E27173 /* studytimeTests */,
+				D92367B3309B50BA002C7D97 /* StudyTimeWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		D92367B2309B50BA002C7D97 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D9C7EFE030445ED300E27173 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -190,6 +309,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		D92367B0309B50BA002C7D97 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D9C7EFDE30445ED300E27173 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -207,6 +333,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		D92367C3309B50BB002C7D97 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D92367B3309B50BA002C7D97 /* StudyTimeWidgetExtension */;
+			targetProxy = D92367C2309B50BB002C7D97 /* PBXContainerItemProxy */;
+		};
 		D9C7EFF130445ED400E27173 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = D9C7EFE130445ED300E27173 /* studytime */;
@@ -215,6 +346,76 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		D92367C6309B50BB002C7D97 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = StudyTimeWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U45ZNT55FZ;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StudyTimeWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StudyTimeWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sbs.studytime.StudyTimeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D92367C7309B50BB002C7D97 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = StudyTimeWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U45ZNT55FZ;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StudyTimeWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StudyTimeWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sbs.studytime.StudyTimeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		D9C7F00130445ED400E27173 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -341,6 +542,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = studytime/studytime.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -387,6 +589,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = studytime/studytime.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -486,6 +689,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		D92367C5309B50BB002C7D97 /* Build configuration list for PBXNativeTarget "StudyTimeWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D92367C6309B50BB002C7D97 /* Debug */,
+				D92367C7309B50BB002C7D97 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		D9C7EFDD30445ED300E27173 /* Build configuration list for PBXProject "studytime" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

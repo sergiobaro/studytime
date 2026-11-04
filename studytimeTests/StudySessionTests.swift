@@ -296,6 +296,122 @@ struct StudySessionTests {
         #expect(relaunched.sessionInProgress == nil)
     }
 
+    // MARK: - Open sessions
+
+    @Test func aTimedRunIsOpenUntilItEnds() {
+        tasks.add(named: "Maths")
+
+        study(seconds: 10)
+        #expect(tasks.selectedTask?.sessions.first?.isOpen == true)
+
+        // Pausing leaves the run open.
+        clock.advance(300)
+        #expect(tasks.selectedTask?.sessions.first?.isOpen == true)
+
+        tasks.endSession()
+        #expect(tasks.selectedTask?.sessions.first?.isOpen == false)
+    }
+
+    @Test func anAddedSessionIsNeverOpen() {
+        let maths = tasks.add(named: "Maths")!
+
+        let session = try! #require(tasks.addSession(to: maths.id, startedAt: clock.now, seconds: 600))
+
+        #expect(!session.isOpen)
+    }
+
+    @Test func onlyTheRunInProgressIsOpen() {
+        tasks.add(named: "Maths")
+        study(seconds: 10)
+        tasks.endSession()
+        study(seconds: 5)
+
+        #expect(tasks.selectedTask?.sessions.map(\.isOpen) == [false, true])
+    }
+
+    /// Adding a task selects it without ending the run, so the next second
+    /// opens a session on the new task — and must close the old one.
+    @Test func addingATaskMidRunClosesTheRunOnTheNextSecond() {
+        let maths = tasks.add(named: "Maths")!
+        study(seconds: 10)
+        let reading = tasks.add(named: "Reading")!
+        study(seconds: 1)
+
+        #expect(tasks.tasks.first { $0.id == maths.id }?.sessions.first?.isOpen == false)
+        #expect(tasks.tasks.first { $0.id == reading.id }?.sessions.first?.isOpen == true)
+    }
+
+    @Test func switchingTaskClosesTheRunInProgress() {
+        let maths = tasks.add(named: "Maths")!
+        study(seconds: 10)
+        let reading = tasks.add(named: "Reading")!
+
+        tasks.selectedTaskID = maths.id
+        tasks.selectedTaskID = reading.id
+
+        #expect(tasks.tasks.first { $0.id == maths.id }?.sessions.first?.isOpen == false)
+    }
+
+    @Test func movingTheRunInProgressClosesIt() {
+        let reading = tasks.add(named: "Reading")!
+        tasks.add(named: "Maths")
+        study(seconds: 10)
+
+        let open = try! #require(tasks.sessionInProgress)
+        tasks.moveSession(open.id, to: reading.id)
+
+        let moved = tasks.tasks.first { $0.id == reading.id }?.sessions.first
+        #expect(moved?.id == open.id)
+        #expect(moved?.isOpen == false)
+    }
+
+    /// The widget reads storage while the clock runs, and hides the run by
+    /// this flag — so it has to be saved, not just held in memory.
+    @Test func aRunInProgressIsSavedAsOpen() {
+        tasks.add(named: "Maths")
+        study(seconds: 10)
+
+        let saved = TasksStoreDefault(store: store).tasks()
+
+        #expect(saved.first?.sessions.map(\.seconds) == [10])
+        #expect(saved.first?.sessions.first?.isOpen == true)
+    }
+
+    @Test func anEndedRunIsSavedAsFinished() {
+        tasks.add(named: "Maths")
+        study(seconds: 10)
+        tasks.endSession()
+
+        let relaunched = TaskList(store: store)
+        #expect(relaunched.selectedTask?.sessions.first?.isOpen == false)
+    }
+
+    /// A quit or crash mid-run leaves the session saved as open; the next
+    /// launch can't resume it, so it is finished from then on.
+    @Test func aRunCutOffByRelaunchIsClosedAndSaved() {
+        tasks.add(named: "Maths")
+        study(seconds: 10)
+
+        _ = TaskList(store: store)
+        // Read straight from storage, as the widget does.
+        let saved = TasksStoreDefault(store: store).tasks()
+
+        #expect(saved.first?.sessions.map(\.seconds) == [10])
+        #expect(saved.first?.sessions.first?.isOpen == false)
+    }
+
+    /// Sessions stored before `isOpen` existed must still load, as finished.
+    @Test func sessionsStoredWithoutAnOpenFlagLoadAsFinished() {
+        let legacy = """
+        [{"id":"\(UUID().uuidString)","name":"Maths","studiedSeconds":60,
+          "sessions":[{"id":"\(UUID().uuidString)","startedAt":0,"endedAt":60,"seconds":60}]}]
+        """
+        let loaded = TaskList(store: InMemoryKeyValueStore(["tasks": Data(legacy.utf8)]))
+
+        #expect(loaded.tasks.first?.sessions.map(\.seconds) == [60])
+        #expect(loaded.tasks.first?.sessions.first?.isOpen == false)
+    }
+
     /// Tasks stored before sessions existed must still load — dropping them
     /// would take their totals with them.
     @Test func tasksStoredWithoutASessionLogStillLoad() {

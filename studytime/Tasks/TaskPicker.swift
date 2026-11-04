@@ -106,7 +106,7 @@ struct TaskPicker: View {
 }
 
 #Preview {
-    let tasks = TaskList(store: InMemoryPreviewStore())
+    let tasks = TaskList(store: InMemoryTasksStore())
     tasks.add(named: "Maths")
     tasks.recordStudied(seconds: 4_210)
     tasks.add(named: "Reading")
@@ -114,17 +114,4 @@ struct TaskPicker: View {
     return TaskPicker(tasks: tasks, theme: .ocean)
         .padding()
         .background(BackgroundTheme.ocean.background)
-}
-
-/// Keeps previews out of the real `UserDefaults`.
-private final class InMemoryPreviewStore: KeyValueStore {
-    private var storage: [String: Any] = [:]
-
-    func object(forKey key: String) -> Any? { storage[key] }
-
-    func set(_ value: Any?, forKey key: String) {
-        if let value { storage[key] = value } else { storage.removeValue(forKey: key) }
-    }
-
-    func removeObject(forKey key: String) { storage.removeValue(forKey: key) }
 }

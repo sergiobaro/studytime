@@ -41,13 +41,13 @@ final class AppearanceSettings {
     private let backgroundImageURL: URL
 
     init(
-        store: KeyValueStore = UserDefaults.standard,
+        store: KeyValueStore = UserDefaultsStore.standard,
         backgroundImageURL: URL = AppearanceSettings.defaultBackgroundImageURL
     ) {
         self.store = store
         self.backgroundImageURL = backgroundImageURL
 
-        let storedRawValue: String? = store.value(forKey: Key.backgroundTheme)
+        let storedRawValue = store.string(forKey: Key.backgroundTheme)
         self.storedTheme = storedRawValue.flatMap(BackgroundTheme.init(rawValue:)) ?? Self.defaultTheme
         self.backgroundImage = NSImage(contentsOf: backgroundImageURL)
     }

@@ -86,3 +86,34 @@ enum SessionHistory {
         return "\(start) – \(end)"
     }
 }
+
+/// What the Today widget shows, kept here rather than in the widget so the
+/// app's tests can cover it.
+extension SessionHistory {
+
+    /// The finished sessions of the day containing `now`, or `nil` if none
+    /// have finished yet. The run still being counted is left out: it is saved
+    /// every second, and would otherwise show as a session cut short.
+    static func finishedDay(
+        in tasks: [StudyTask],
+        containing now: Date,
+        calendar: Calendar = .current
+    ) -> SessionDay? {
+        let finished = tasks.map { task in
+            var task = task
+            task.sessions.removeAll { $0.isOpen }
+            return task
+        }
+        return days(from: finished, calendar: calendar)
+            .first { calendar.isDate($0.date, inSameDayAs: now) }
+    }
+
+    /// The midnight that ends the day containing `date`.
+    ///
+    /// Adds a calendar day rather than 24 hours: on a daylight-saving change
+    /// the day is 23 or 25 hours long, and a fixed 24 hours lands on the
+    /// wrong side of midnight.
+    static func nextMidnight(after date: Date, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date))
+    }
+}

@@ -22,12 +22,12 @@ final class StudyTimer {
     private(set) var pausedSeconds = 0
     private let store: KeyValueStore
     
-    init(store: KeyValueStore = UserDefaults.standard) {
+    init(store: KeyValueStore = UserDefaultsStore.standard) {
         self.store = store
         
-        let storedMode: String? = store.value(forKey: Key.mode)
-        let storedDuration: Int? = store.value(forKey: Key.durationMinutes)
-        
+        let storedMode = store.string(forKey: Key.mode)
+        let storedDuration = store.int(forKey: Key.durationMinutes)
+
         let mode = storedMode.flatMap(TimerMode.init(rawValue:)) ?? Self.defaultMode
         let durationMinutes = Self.clampDuration(storedDuration ?? Self.defaultDurationMinutes)
         

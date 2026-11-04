@@ -1,17 +1,15 @@
 import Foundation
 
-/// The user's tasks and which one is selected, persisted as JSON.
+/// The user's tasks and which one is selected, persisted through a
+/// `TasksStore` in the App Group so the widget can read them too.
 ///
 /// Follows the same shape as `StudyTimer` and `AppearanceSettings`: computed
-/// properties over private storage, with a `KeyValueStore` injected for tests.
+/// properties over private storage, with the `TasksStore` and the
+/// `NotificationCenter` that announces changes injected for tests.
 @Observable
 final class TaskList {
-    static let maxNameLength = 60
 
-    private enum Key {
-        static let tasks = "tasks"
-        static let selectedTaskID = "selectedTaskID"
-    }
+    static let maxNameLength = 60
 
     private var storedTasks: [StudyTask]
     private var storedSelectionID: StudyTask.ID?
@@ -20,22 +18,31 @@ final class TaskList {
     /// persisted: a relaunch starts a new session rather than reopening one.
     private var openSession: (taskID: StudyTask.ID, sessionID: StudySession.ID)?
 
-    private let store: KeyValueStore
+    private let store: TasksStore
+    private let notifications: NotificationCenter
     private let now: () -> Date
 
-    init(store: KeyValueStore = UserDefaults.standard, now: @escaping () -> Date = Date.init) {
+    init(
+        store: TasksStore = TasksStoreDefault(),
+        notifications: NotificationCenter = .default,
+        now: @escaping () -> Date = Date.init
+    ) {
         self.store = store
+        self.notifications = notifications
         self.now = now
 
-        let data: Data? = store.value(forKey: Key.tasks)
-        self.storedTasks = data
-            .flatMap { try? JSONDecoder().decode([StudyTask].self, from: $0) } ?? []
+        let storedTasks = store.tasks()
+        // The open run isn't persisted, so a relaunch starts a new one: a
+        // session still marked open was cut off by a quit or crash, and is
+        // finished now.
+        self.storedTasks = Self.closingSessions(in: storedTasks)
+        let selectedTaskID = store.selectedTaskID()
 
-        let storedID: String? = store.value(forKey: Key.selectedTaskID)
-        let id = storedID.flatMap(UUID.init(uuidString:))
         // A selection that no longer names a task is dropped rather than kept
         // as a dangling id.
-        self.storedSelectionID = storedTasks.contains { $0.id == id } ? id : nil
+        self.storedSelectionID = storedTasks.contains { $0.id == selectedTaskID } ? selectedTaskID : nil
+
+        if self.storedTasks != storedTasks { persist() }
     }
 }
 
@@ -53,7 +60,7 @@ extension TaskList {
             // with the switch.
             endSession()
             storedSelectionID = id
-            store.set(id?.uuidString, forKey: Key.selectedTaskID)
+            store.setSelectedTaskID(id)
         }
     }
 
@@ -81,7 +88,7 @@ extension TaskList {
         guard let index = storedTasks.firstIndex(where: { $0.id == id }) else { return }
 
         storedTasks.remove(at: index)
-        if openSession?.taskID == id { endSession() }
+        if openSession?.taskID == id { closeOpenSession() }
         if storedSelectionID == id { storedSelectionID = nil }
         persist()
     }
@@ -124,7 +131,7 @@ extension TaskList {
 
         storedTasks[index].studiedSeconds += seconds
         record(seconds: seconds, inSessionOf: index)
-        persist()
+        persist(notify: false)
     }
 
     /// Removes a recorded session, taking its time out of the task's total —
@@ -142,7 +149,7 @@ extension TaskList {
             storedTasks[taskIndex].studiedSeconds - session.seconds
         )
         // Deleting the run in progress stops it collecting any more time.
-        if openSession?.sessionID == id { endSession() }
+        if openSession?.sessionID == id { closeOpenSession() }
         persist()
     }
 
@@ -171,7 +178,7 @@ extension TaskList {
         // The clock keeps counting against the selected task, so the run in
         // progress can't follow its session elsewhere: the next second starts
         // a fresh one.
-        if openSession?.sessionID == id { endSession() }
+        if openSession?.sessionID == id { closeOpenSession() }
         persist()
         return true
     }
@@ -203,7 +210,9 @@ extension TaskList {
     /// session. Called when the clock is finished or reset — pausing does not
     /// end a session, it just leaves a gap inside it.
     func endSession() {
-        openSession = nil
+        guard openSession != nil else { return }
+        closeOpenSession()
+        persist()
     }
 
     /// The session currently collecting time, if any.
@@ -227,8 +236,10 @@ extension TaskList {
     func restore(_ backup: StudyTimeBackup) throws {
         let tasks = try Self.validatedTasks(in: backup)
 
-        endSession()
-        storedTasks = tasks
+        closeOpenSession()
+        // A backup exported mid-run carries that run as open, but it isn't
+        // the one this clock is counting.
+        storedTasks = Self.closingSessions(in: tasks)
         // Same rule as the stored selection on launch: drop one naming no task.
         storedSelectionID = tasks.contains { $0.id == backup.selectedTaskID }
             ? backup.selectedTaskID
@@ -274,15 +285,45 @@ private extension TaskList {
             return
         }
 
+        // A run still open here belongs to another task — adding a task
+        // selects it without ending the run — so it is finished now.
+        closeOpenSession()
+
         // The seconds have already elapsed by the time they are counted, so
         // the run began that far back.
         let session = StudySession(
             startedAt: end.addingTimeInterval(-Double(seconds)),
             endedAt: end,
-            seconds: seconds
+            seconds: seconds,
+            isOpen: true
         )
         storedTasks[index].sessions.append(session)
         openSession = (taskID: task.id, sessionID: session.id)
+    }
+
+    /// Forgets the run being recorded and marks its session finished,
+    /// wherever it now is — moving a session can take it to another task.
+    /// Leaves persisting to the caller, which usually has more to save.
+    func closeOpenSession() {
+        guard let openSession else { return }
+        self.openSession = nil
+
+        for taskIndex in storedTasks.indices {
+            if let sessionIndex = storedTasks[taskIndex].sessions
+                .firstIndex(where: { $0.id == openSession.sessionID }) {
+                storedTasks[taskIndex].sessions[sessionIndex].isOpen = false
+                return
+            }
+        }
+    }
+
+    /// The tasks with every session marked finished.
+    static func closingSessions(in tasks: [StudyTask]) -> [StudyTask] {
+        tasks.map { task in
+            var task = task
+            for index in task.sessions.indices { task.sessions[index].isOpen = false }
+            return task
+        }
     }
 
     /// Adds a session to a task's history and total, keeping the history
@@ -294,9 +335,12 @@ private extension TaskList {
         storedTasks[index].studiedSeconds += session.seconds
     }
 
-    func persist() {
-        store.set(try? JSONEncoder().encode(storedTasks), forKey: Key.tasks)
-        store.set(storedSelectionID?.uuidString, forKey: Key.selectedTaskID)
+    func persist(notify: Bool = true) {
+        store.setTasks(storedTasks)
+        store.setSelectedTaskID(storedSelectionID)
+        if notify {
+            notifications.post(name: .tasksDidChange)
+        }
     }
 
     func contains(named name: String, ignoring id: StudyTask.ID? = nil) -> Bool {

@@ -7,6 +7,7 @@ struct StudyTimeApp: App {
         NSWindow.allowsAutomaticWindowTabbing = false
         #endif
         SystemCountdownNotifier.shared.activate()
+        TodayWidgetCenter.shared.activate()
     }
 
     var body: some Scene {

@@ -634,7 +634,7 @@ private extension SessionCalendarView {
 
 #Preview {
     let clock = PreviewClock()
-    let tasks = TaskList(store: CalendarPreviewStore(), now: { clock.now })
+    let tasks = TaskList(store: InMemoryTasksStore(), now: { clock.now })
 
     tasks.add(named: "Maths")
     tasks.add(named: "Reading")
@@ -654,17 +654,4 @@ private extension SessionCalendarView {
 /// A mutable clock, so the preview can record sessions on past days.
 private final class PreviewClock {
     var now = Date.now
-}
-
-/// Keeps previews out of the real `UserDefaults`.
-private final class CalendarPreviewStore: KeyValueStore {
-    private var storage: [String: Any] = [:]
-
-    func object(forKey key: String) -> Any? { storage[key] }
-
-    func set(_ value: Any?, forKey key: String) {
-        if let value { storage[key] = value } else { storage.removeValue(forKey: key) }
-    }
-
-    func removeObject(forKey key: String) { storage.removeValue(forKey: key) }
 }
