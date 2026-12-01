@@ -1,36 +1,13 @@
 import SwiftUI
 
-/// A button that opens `AddSessionForm` for a task.
-///
-/// Its own view for the same reason as `TaskStyleButton`: `List` builds rows
-/// outside the editor's body, so each row holds its own presentation state.
-struct AddSessionButton: View {
-    let task: StudyTask
-    let tasks: TaskList
-
-    @State private var isPresented = false
-
-    var body: some View {
-        Button {
-            isPresented = true
-        } label: {
-            Image(systemName: "calendar.badge.plus")
-        }
-        .buttonStyle(.borderless)
-        .help("Add a session to \(task.name)")
-        .accessibilityLabel("Add a session to \(task.name)")
-        .popover(isPresented: $isPresented) {
-            AddSessionForm(task: task, tasks: tasks) { isPresented = false }
-        }
-    }
-}
-
 /// Records a session studied away from the timer: when it started and how
-/// long it lasted.
+/// long it lasted, and which task it counts towards.
 struct AddSessionForm: View {
-    let task: StudyTask
     let tasks: TaskList
     let dismiss: () -> Void
+
+    /// Starts on the task the clock is counting against, else the first one.
+    @State private var taskID: StudyTask.ID?
 
     /// Defaults to a half-hour that has just finished, the most likely thing
     /// to be catching up on.
@@ -38,12 +15,29 @@ struct AddSessionForm: View {
     @State private var hours = 0
     @State private var minutes = 30
 
+    init(tasks: TaskList, dismiss: @escaping () -> Void) {
+        self.tasks = tasks
+        self.dismiss = dismiss
+        _taskID = State(initialValue: tasks.selectedTaskID ?? tasks.tasks.first?.id)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add Session")
                 .font(.headline)
 
             Form {
+                Picker("Task", selection: $taskID) {
+                    ForEach(tasks.tasks) { task in
+                        Label {
+                            Text(task.name)
+                        } icon: {
+                            task.menuIcon
+                        }
+                        .tag(StudyTask.ID?.some(task.id))
+                    }
+                }
+
                 DatePicker("Start", selection: $startedAt, displayedComponents: [.date, .hourAndMinute])
 
                 LabeledContent("Duration") {
@@ -60,7 +54,7 @@ struct AddSessionForm: View {
                     .keyboardShortcut(.cancelAction)
                 Button("Add", action: add)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(totalSeconds <= 0)
+                    .disabled(taskID == nil || totalSeconds <= 0)
             }
         }
         .padding()
@@ -99,7 +93,8 @@ struct AddSessionForm: View {
     }
 
     private func add() {
-        tasks.addSession(to: task.id, startedAt: startedAt, seconds: totalSeconds)
+        guard let taskID else { return }
+        tasks.addSession(to: taskID, startedAt: startedAt, seconds: totalSeconds)
         dismiss()
     }
 
@@ -113,7 +108,7 @@ struct AddSessionForm: View {
 }
 
 #Preview {
-    let tasks = TaskList()
-    let task = StudyTask(name: "Maths")
-    return AddSessionForm(task: task, tasks: tasks) {}
+    let tasks = TaskList(store: InMemoryTasksStore())
+    tasks.add(named: "Maths")
+    return AddSessionForm(tasks: tasks) {}
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The row of icons in the window's top-right corner: the task editor, the
-/// calendar, the history, exporting and importing the tasks, the appearance
+/// The row of icons in the window's top-right corner: the task editor, adding
+/// a session by hand, the calendar, the history, exporting and importing the tasks, the appearance
 /// menu, and pinning the window above other windows.
 struct CornerToolbar: View {
     let tasks: TaskList
@@ -10,6 +10,7 @@ struct CornerToolbar: View {
     var onRestore: () -> Void = {}
 
     @State private var isEditingTasks = false
+    @State private var isAddingSession = false
     @State private var isShowingCalendar = false
     @State private var isShowingHistory = false
     @State private var backupAction: TaskBackupAction?
@@ -27,6 +28,17 @@ struct CornerToolbar: View {
             ) {
                 isEditingTasks = true
             }
+
+            CornerIconButton(
+                systemImage: "calendar.badge.plus",
+                title: "Add Session",
+                theme: theme,
+                isActive: isAddingSession
+            ) {
+                isAddingSession = true
+            }
+            .disabled(tasks.tasks.isEmpty)
+            .opacity(tasks.tasks.isEmpty ? 0.4 : 1)
 
             CornerIconButton(
                 systemImage: "calendar",
@@ -80,6 +92,9 @@ struct CornerToolbar: View {
         .windowFloating(isPinned)
         .sheet(isPresented: $isEditingTasks) {
             TaskEditor(tasks: tasks)
+        }
+        .sheet(isPresented: $isAddingSession) {
+            AddSessionForm(tasks: tasks) { isAddingSession = false }
         }
         .sheet(isPresented: $isShowingHistory) {
             SessionHistoryView(tasks: tasks)
